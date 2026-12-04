@@ -1,15 +1,12 @@
 // these JS + SCSS will be automatically available after installing the package
-// the full Bootstrap (drago-application and drago-component import it too) registers the data attributes of all
+// the full Bootstrap (drago-ui/widget imports it too) registers the data attributes of all
 // components, e.g. the navbar collapse; a bootstrap/js/dist/* copy beside it would register them twice
 import 'bootstrap';
 import { registerNajaExtensions } from './core/base.js';
-import Spinner from './naja/spinner.js';
 import CommentReply from './naja/comment-reply.js';
 
-// drago-ex extensions
-import { SubmitButtonDisable } from 'drago-form';
-import { ToastHandler } from 'drago-application';
-import { BootstrapDropdowns } from 'drago-component';
+// Naja extensions of drago-ui and drago-ex
+import { SpinnerHandler, SubmitDisableHandler, ToastHandler } from 'drago-ui/widget';
 import TexyToolbar from 'drago-texy-toolbar';
 import { initCopyCode } from 'drago-texy-toolbar/copy-code';
 
@@ -25,10 +22,9 @@ CssTooltip.init();
 document.addEventListener('DOMContentLoaded', () => initCopyCode({ label: 'Copy' }));
 
 registerNajaExtensions(
-	Spinner,
-	SubmitButtonDisable,
+	SpinnerHandler,
+	SubmitDisableHandler,
 	ToastHandler,
-	BootstrapDropdowns,
 	TexyToolbar,
 	CommentReply
 );

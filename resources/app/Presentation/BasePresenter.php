@@ -2,7 +2,6 @@
 
 namespace App\Presentation;
 
-use App\Core\Settings\SettingsRequire;
 use App\Model\Page\PageMenu;
 use Drago\Localization\TranslatorAdapter;
 use Drago\Permission\Authorization;
@@ -20,7 +19,6 @@ abstract class BasePresenter extends Presenter
 {
 	use TranslatorAdapter;
 	use Authorization;
-	use SettingsRequire;
 
 	/** Static pages of the front menu (project-static-page), cached. */
 	#[Inject]

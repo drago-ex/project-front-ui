@@ -33,13 +33,16 @@ links of the site and the tools the site is built with; edit them freely.
 
 `Front/Home` shows the latest seven articles of the blog, the same list as the blog.
 
-`BasePresenter` checks every presenter by the ACL, loads the settings and gives the layout the static pages of
-the menu.
+`BasePresenter` checks every presenter by the ACL and gives the layout the static pages of the menu.
+
+The layout reads the `website` and `description` settings, so add the trait `SettingsRequire` to `BasePresenter` and
+the property `$settings` to `BaseTemplate` as the README of [Settings](https://github.com/drago-ex/project-settings)
+describes ([Project Preset](https://github.com/drago-ex/project-preset) does it).
 
 ## Assets
 
-`assets/front.js` registers the Naja extensions of the website: the spinner, the submit button, toasts,
-dropdowns, the Texy toolbar of comments with the copy button of code blocks and the reply to a blog comment.
+`assets/front.js` registers the Naja extensions of the website: the spinner, the submit button and the toasts
+of [Drago UI](https://github.com/drago-ex/drago-ui) (`drago-ui/widget`), the Texy toolbar of comments with the copy button of code blocks and the reply to a blog comment.
 `assets/front.scss` imports the styles of the website from compostrap: its module `blog` (header, footer, article
 cards, an article with its Texy text, comments) and the modules the header uses. Your own styles of the website go
 under these imports.

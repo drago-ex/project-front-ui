@@ -2,6 +2,7 @@
 {varType Drago\Application\UI\Flashes[] $flashes}
 {varType App\Core\Security\CurrentUser $user}
 {varType Nette\Application\UI\Presenter $presenter}
+{varType App\Core\Settings\Settings $settings}
 {import '../Accessory/Widget/@brand.latte'}
 
 <!doctype html>
@@ -11,32 +12,35 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<link rel="icon" href="{$basePath}/favicon.svg" type="image/svg+xml">
-	{* the remembered theme (without one, or with auto, the theme of the system) before the page is drawn, so a dark
-	   page does not flash light until the ThemeSwitcher script runs *}
+	{* Apply the saved or system theme before rendering to prevent a flash before ThemeSwitcher runs. *}
 	<script>try { let theme = localStorage.getItem('bootstrap-theme') || 'auto'; if (theme === 'auto') { theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } if (theme === 'light' || theme === 'dark') { document.documentElement.setAttribute('data-bs-theme', theme); } } catch (e) { }</script>
-	<title>{ifset title}{include title|stripHtml|trim|firstUpper} &bull; {/ifset}{include brand|stripHtml|trim}</title>
-	{* the meta description for search engines: the one of the page (a static page, the perex of an article), else the
-	   description of the website from the settings *}
-	{var $metaDescription = ($description ?? null) ?: (isset($settings) && $settings->has('description') ? $settings->get('description') : null)}
-	<meta n:if="$metaDescription" name="description" content={$metaDescription}>
+	<title>{ifset title}{include title|stripHtml|trim|firstUpper} &bull; {/ifset}{include brand-name}</title>
+	{* Use the page description when set; otherwise use the website description from settings. *}
+	<meta name="description" content="{$description ?: $settings->get('description')}">
 
 	{asset 'front.js'}
 </head>
 
-{* the website of the compostrap module blog: a tinted header with the brand, the links (a folded menu on a phone)
-   and the user, the content on a white page, a tinted footer *}
+{* The blog layout places brand, navigation, and user in the header, with content between header and footer. *}
 <body class="blog-page">
 
 <header class="blog-header">
 	<nav class="navbar navbar-expand-lg">
 		<div class="container">
-			<a class="blog-brand" n:href=":Front:Home:">
-				{include brand-logo}
-				<span>{include brand}</span>
+			<a n:href=":Front:Home:" class="blog-brand">
+				{include brand-logo, size: 28}
+				<span>{include brand-name}</span>
 			</a>
 
-			<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#front-menu"
-					aria-controls="front-menu" aria-expanded="false" aria-label="{_'Menu'}">
+			<button
+				class="navbar-toggler"
+				type="button"
+				aria-controls="front-menu"
+				aria-expanded="false"
+				aria-label="{='Menu'|translate}"
+				data-bs-toggle="collapse"
+				data-bs-target="#front-menu"
+			>
 				<span class="navbar-toggler-icon"></span>
 			</button>
 
@@ -45,12 +49,22 @@
 				<ul class="navbar-nav ms-auto">
 					<li class="nav-item">
 						{var bool $current = $presenter->isLinkCurrent(':Front:Blog:*')}
-						<a n:href=":Front:Blog:" n:class="nav-link, $current ? active" n:attr="aria-current: $current ? page : null">{_'Blog'}</a>
+						<a
+							n:href=":Front:Blog:"
+							n:attr="aria-current: $current ? 'page'"
+							class="{['nav-link', $current ? 'active']}"
+						>{='Blog'|translate}</a>
 					</li>
-					<li n:foreach="$menuPages as $slug => $title" class="nav-item">
-						{var bool $current = $presenter->isLinkCurrent(':Front:Page:default', [slug: $slug])}
-						<a n:href=":Front:Page:default, slug: $slug" n:class="nav-link, $current ? active" n:attr="aria-current: $current ? page : null">{$title}</a>
-					</li>
+					{foreach $menuPages as $slug => $title}
+						<li class="nav-item">
+							{var bool $current = $presenter->isLinkCurrent(':Front:Page:default', ['slug' => $slug])}
+							<a
+								n:href=":Front:Page:default, slug: $slug"
+								n:attr="aria-current: $current ? 'page'"
+								class="{['nav-link', $current ? 'active']}"
+							>{$title}</a>
+						</li>
+					{/foreach}
 				</ul>
 
 				<div class="blog-header-actions">
@@ -58,35 +72,64 @@
 						{* the signed-in user: avatar and name; the account, the administration, the theme and the sign out in the dropdown *}
 						{var string $username = $user->getUserIdentity()->username}
 						<div class="dropdown">
-							<button type="button" class="navbar-user" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+							<button
+								type="button"
+								class="navbar-user"
+								aria-expanded="false"
+								data-bs-toggle="dropdown"
+								data-bs-auto-close="outside"
+							>
 								<span class="avatar theme-primary">{$username|substr: 0, 2|upper}</span>
 								<span class="navbar-user-name">{$username}</span>
 							</button>
 							<ul class="dropdown-menu dropdown-menu-end">
-								<li><a class="dropdown-item" n:href=":Account:"><i class="bi bi-person me-2" aria-hidden="true"></i>{_'Account'}</a></li>
+								<li><a n:href=":Account:" class="dropdown-item"><i class="bi bi-person me-2" aria-hidden="true"></i>{='Account'|translate}</a></li>
 								<li n:if="Drago\Permission\Privilege::isAllowed($user, 'Backend:Admin', 'default')">
-									<a class="dropdown-item" n:href=":Backend:Admin:"><i class="bi bi-house-door me-2" aria-hidden="true"></i>{_'Administration'}</a>
+									<a n:href=":Backend:Admin:" class="dropdown-item">
+										<i class="bi bi-house-door me-2" aria-hidden="true"></i>{='Administration'|translate}
+									</a>
 								</li>
 								<li><hr class="dropdown-divider"></li>
 								{* the theme: light, dark or the one of the system; the menu stays open (auto-close outside) *}
 								<li class="dropdown-theme">
-									<span class="dropdown-theme-label">{_'Theme'}</span>
-									<div class="btn-group btn-group-segmented" role="group" aria-label="{_'Theme'}">
-										<button type="button" class="btn btn-sm" data-theme-value="light"><i class="bi bi-sun" aria-hidden="true"></i>{_'Light'}</button>
-										<button type="button" class="btn btn-sm" data-theme-value="dark"><i class="bi bi-moon" aria-hidden="true"></i>{_'Dark'}</button>
-										<button type="button" class="btn btn-sm" data-theme-value="auto"><i class="bi bi-display" aria-hidden="true"></i>{_'Auto'}</button>
+									<span class="dropdown-theme-label">{='Theme'|translate}</span>
+									<div
+										class="btn-group btn-group-segmented"
+										role="group"
+										aria-label="{='Theme'|translate}"
+									>
+										<button type="button" class="btn btn-sm" data-theme-value="light">
+											<i class="bi bi-sun" aria-hidden="true"></i>{='Light'|translate}
+										</button>
+										<button type="button" class="btn btn-sm" data-theme-value="dark">
+											<i class="bi bi-moon" aria-hidden="true"></i>{='Dark'|translate}
+										</button>
+										<button type="button" class="btn btn-sm" data-theme-value="auto">
+											<i class="bi bi-display" aria-hidden="true"></i>{='Auto'|translate}
+										</button>
 									</div>
 								</li>
 								<li><hr class="dropdown-divider"></li>
-								<li><a class="dropdown-item" n:href=":Sign:out"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>{_'Sign out'}</a></li>
+								<li>
+									<a n:href=":Sign:out" class="dropdown-item">
+										<i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>{='Sign out'|translate}
+									</a>
+								</li>
 							</ul>
 						</div>
 					{else}
-						<button type="button" class="navbar-icon" aria-label="{_'Toggle theme'}" data-tooltip="bottom"
-							data-theme-switcher data-theme-light-icon="bi bi-sun" data-theme-dark-icon="bi bi-moon">
-							<i data-theme-switcher-icon class="bi bi-moon" aria-hidden="true"></i>
+						<button
+							type="button"
+							class="navbar-icon"
+							aria-label="{='Toggle theme'|translate}"
+							data-tooltip="bottom"
+							data-theme-switcher
+							data-theme-light-icon="bi bi-sun"
+							data-theme-dark-icon="bi bi-moon"
+						>
+							<i class="bi bi-moon" aria-hidden="true" data-theme-switcher-icon></i>
 						</button>
-						<a n:href=":Sign:in" class="btn btn-primary btn-sm">{_'Sign in'}</a>
+						<a n:href=":Sign:in" class="btn btn-primary btn-sm">{='Sign in'|translate}</a>
 					{/if}
 				</div>
 			</div>
@@ -95,9 +138,16 @@
 </header>
 
 <main role="main" class="container">
-	{snippet message}
-		{include '../Accessory/Widget/@toast.latte', flashes: $flashes}
-	{/snippet}
+	{* appended, so the toasts still shown stay *}
+	<div
+		n:snippet="message"
+		class="toast-container position-fixed bottom-0 end-0 p-3"
+		role="region"
+		aria-label="{='Messages'|translate}"
+		data-naja-snippet-append
+	>
+		{include '../Accessory/Widget/@msg-toast.latte', flashes: $flashes}
+	</div>
 
 	{include content}
 </main>
@@ -106,28 +156,28 @@
 	<div class="container">
 		<div class="row g-4">
 			<div class="col-lg-4">
-				<a class="blog-brand mb-2" n:href=":Front:Home:">
-					{include brand-logo}
-					<span>{include brand}</span>
+				<a n:href=":Front:Home:" class="blog-brand mb-2">
+					{include brand-logo, size: 28}
+					<span>{include brand-name}</span>
 				</a>
-				<p class="mb-2">{_'Built on Nette with Drago Extension.'}</p>
-				<p class="mb-0">&copy; {date('Y')} {include brand|stripHtml|trim}</p>
+				<p class="mb-2">{='Built on Nette with Drago Extension.'|translate}</p>
+				<p class="mb-0">&copy; {date('Y')} {include brand-name}</p>
 			</div>
 
 			{* links of the site, then the projects and the tools the site is built with; edit them freely *}
 			<div class="col-6 col-md-4 col-lg-2 offset-lg-2">
-				<h2 class="blog-footer-title">{_'Links'}</h2>
+				<h2 class="blog-footer-title">{='Links'|translate}</h2>
 				<ul class="blog-footer-links">
-					<li><a n:href=":Front:Home:">{_'Homepage'}</a></li>
-					<li><a n:href=":Front:Blog:">{_'Blog'}</a></li>
-					<li n:foreach="$menuPages as $slug => $title">
-						<a n:href=":Front:Page:default, slug: $slug">{$title}</a>
-					</li>
+					<li><a n:href=":Front:Home:">{='Homepage'|translate}</a></li>
+					<li><a n:href=":Front:Blog:">{='Blog'|translate}</a></li>
+					{foreach $menuPages as $slug => $title}
+						<li><a n:href=":Front:Page:default, slug: $slug">{$title}</a></li>
+					{/foreach}
 				</ul>
 			</div>
 
 			<div class="col-6 col-md-4 col-lg-2">
-				<h2 class="blog-footer-title">{_'Projects'}</h2>
+				<h2 class="blog-footer-title">{='Projects'|translate}</h2>
 				<ul class="blog-footer-links">
 					<li><a href="https://github.com/netis-cms/netis">Netis</a></li>
 					<li><a href="https://github.com/drago-ex">Drago Extension</a></li>
@@ -137,7 +187,7 @@
 			</div>
 
 			<div class="col-6 col-md-4 col-lg-2">
-				<h2 class="blog-footer-title">{_'Built with'}</h2>
+				<h2 class="blog-footer-title">{='Built with'|translate}</h2>
 				<ul class="blog-footer-links">
 					<li><a href="https://nette.org">Nette</a></li>
 					<li><a href="https://latte.nette.org">Latte</a></li>
