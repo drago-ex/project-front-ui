@@ -6,7 +6,7 @@ import { registerNajaExtensions } from './core/base.js';
 import CommentReply from './naja/comment-reply.js';
 
 // Naja extensions of drago-ui and drago-ex
-import { SpinnerHandler, SubmitDisableHandler, ToastHandler } from 'drago-ui/widget';
+import { ErrorToastHandler, SpinnerHandler, SubmitDisableHandler, ToastHandler } from 'drago-ui/widget';
 import TexyToolbar from 'drago-texy-toolbar';
 import { initCopyCode } from 'drago-texy-toolbar/copy-code';
 
@@ -22,6 +22,7 @@ CssTooltip.init();
 document.addEventListener('DOMContentLoaded', () => initCopyCode({ label: 'Copy' }));
 
 registerNajaExtensions(
+	ErrorToastHandler,
 	SpinnerHandler,
 	SubmitDisableHandler,
 	ToastHandler,

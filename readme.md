@@ -41,7 +41,7 @@ describes ([Project Preset](https://github.com/drago-ex/project-preset) does it)
 
 ## Assets
 
-`assets/front.js` registers the Naja extensions of the website: the spinner, the submit button and the toasts
+`assets/front.js` registers the Naja extensions of the website: the spinner, the submit button, the toasts and the error toast
 of [Drago UI](https://github.com/drago-ex/drago-ui) (`drago-ui/widget`), the Texy toolbar of comments with the copy button of code blocks and the reply to a blog comment.
 `assets/front.scss` imports the styles of the website from compostrap: its module `blog` (header, footer, article
 cards, an article with its Texy text, comments) and the modules the header uses. Your own styles of the website go
