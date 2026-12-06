@@ -24,7 +24,7 @@ of drago-ui. The brand is `Accessory/Widget/@brand.latte` of drago-ui (replaced 
   `main.container`, `footer.blog-footer`); brand, blog, menu pages, then `blog-header-actions`: for a signed-in user
   the `navbar-user` dropdown (avatar with initials, account, administration, theme as `btn-group-segmented` with
   `data-theme-value`, sign out; `$user` is `CurrentUser`), for a visitor the theme button `navbar-icon` and the
-  sign-in button. The administration item only with `Backend:Admin` + `view` by
+  sign-in button. The administration item only with `Backend:Admin` + `default` by
   `Drago\Permission\PrivilegeResolver::isAllowed()`. No language dropdown; the `/en/` routes still work. The footer has the
   columns Links, Projects, Built with (`blog-footer-title`, `blog-footer-links`).
 - `Front/Home`: `ArticleListFactory::create(limit: 7)` rendered by `Front/Blog/@article-list.latte` of
